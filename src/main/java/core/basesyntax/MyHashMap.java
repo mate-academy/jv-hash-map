@@ -40,32 +40,6 @@ public class MyHashMap<K, V> implements MyMap<K, V> {
         }
     }
 
-    private void resize() {
-        int newCapacity = table.length * RESIZE_MULTIPLAYER;
-        Node<K, V>[] newTable = (Node<K, V>[]) new Node[newCapacity];
-        Node<K, V> nodeOldTable;
-        for (int index = 0; index < table.length; index++) {
-            if (table[index] != null) {
-                nodeOldTable = table[index];
-                while (nodeOldTable != null) {
-                    int newIndex = index(nodeOldTable.key, newCapacity);
-                    Node<K, V> nodeNewTable;
-                    if (newTable[newIndex] != null) {
-                        nodeNewTable = newTable[newIndex];
-                        while (nodeNewTable.next != null) {
-                            nodeNewTable = nodeNewTable.next;
-                        }
-                        nodeNewTable.next = new Node<>(nodeOldTable.key, nodeOldTable.value, null);
-                    } else {
-                        newTable[newIndex] = new Node<>(nodeOldTable.key, nodeOldTable.value, null);
-                    }
-                    nodeOldTable = nodeOldTable.next;
-                }
-            }
-        }
-        table = newTable;
-    }
-
     @Override
     public V getValue(K key) {
         int index = index(key, table.length);
@@ -96,6 +70,32 @@ public class MyHashMap<K, V> implements MyMap<K, V> {
             this.value = value;
             this.next = next;
         }
+    }
+
+    private void resize() {
+        int newCapacity = table.length * RESIZE_MULTIPLAYER;
+        Node<K, V>[] newTable = (Node<K, V>[]) new Node[newCapacity];
+        Node<K, V> nodeOldTable;
+        for (int index = 0; index < table.length; index++) {
+            if (table[index] != null) {
+                nodeOldTable = table[index];
+                while (nodeOldTable != null) {
+                    int newIndex = index(nodeOldTable.key, newCapacity);
+                    Node<K, V> nodeNewTable;
+                    if (newTable[newIndex] != null) {
+                        nodeNewTable = newTable[newIndex];
+                        while (nodeNewTable.next != null) {
+                            nodeNewTable = nodeNewTable.next;
+                        }
+                        nodeNewTable.next = new Node<>(nodeOldTable.key, nodeOldTable.value, null);
+                    } else {
+                        newTable[newIndex] = new Node<>(nodeOldTable.key, nodeOldTable.value, null);
+                    }
+                    nodeOldTable = nodeOldTable.next;
+                }
+            }
+        }
+        table = newTable;
     }
 
     private int index(K key, int capacity) {
